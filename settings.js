@@ -139,3 +139,149 @@ if (user) {
         logoutBtn.addEventListener("click", logout);
     }
 }
+
+// Passwortfelder anzeigen / verstecken
+document.querySelectorAll(".show-password").forEach(checkbox => {
+    checkbox.addEventListener("change", () => {
+        document.querySelectorAll(
+            '#passwordForm input[type="password"],' +
+            '#passwordForm input[type="text"]'
+        ).forEach(input => {
+            input.type = checkbox.checked ? "text" : "password";
+        });
+    });
+});
+
+// Benutzer-ID anzeigen
+const userIdInput = document.getElementById("userId");
+
+if (userIdInput && user) {
+    userIdInput.value = user.$id;
+}
+
+// Benutzer-ID kopieren
+document.getElementById("copyUserId")
+    ?.addEventListener("click", async () => {
+        await navigator.clipboard.writeText(user.$id);
+        showMessage("Benutzer-ID kopiert.", "success");
+    });
+
+// Passwortbestätigung für das bestehende Formular
+const passwordForm = document.getElementById("passwordForm");
+
+if (passwordForm) {
+    // Alten Submit-Handler in settings.js entfernen!
+    passwordForm.addEventListener("submit", async event => {
+        event.preventDefault();
+
+        const oldPassword =
+            document.getElementById("oldPassword").value;
+
+        const newPassword =
+            document.getElementById("newPassword").value;
+
+        const confirmPassword =
+            document.getElementById("confirmPassword").value;
+
+        if (newPassword !== confirmPassword) {
+            showMessage("Die neuen Passwörter stimmen nicht überein.");
+            return;
+        }
+
+        try {
+            await account.updatePassword({
+                password: newPassword,
+                oldPassword
+            });
+
+            passwordForm.reset();
+            showMessage("Passwort geändert.", "success");
+
+        } catch (error) {
+            showMessage(error.message);
+        }
+    });
+}
+
+// Passkey registrieren
+document.getElementById("createPasskey")
+    ?.addEventListener("click", async () => {
+        try {
+            const name =
+                document.getElementById("passkeyName").value.trim()
+                || "Mein Gerät";
+
+            const challenge = await account.createPasskey({ name });
+
+            const credential = await navigator.credentials.create({
+                publicKey:
+                    PublicKeyCredential.parseCreationOptionsFromJSON(
+                        challenge.publicKey
+                    )
+            });
+
+            if (!credential) return;
+
+            await account.updatePasskeyVerification({
+                passkeyId: challenge.passkeyId,
+                credential: credential.toJSON()
+            });
+
+            showMessage("Passkey erfolgreich erstellt.", "success");
+
+        } catch (error) {
+            showMessage(error.message);
+        }
+    });
+
+// 2FA einrichten
+document.getElementById("setup2FA")
+    ?.addEventListener("click", async () => {
+        try {
+            const response = await account.createMfaAuthenticator({
+                type: "totp"
+            });
+
+            document.getElementById("totpSetup").hidden = false;
+
+            document.getElementById("totpSecret").textContent =
+                response.secret;
+
+            const qr = avatars.getQR({
+                text: response.uri,
+                size: 200
+            });
+
+            document.getElementById("totpQR").src = qr;
+
+        } catch (error) {
+            showMessage(error.message);
+        }
+    });
+
+// 2FA bestätigen
+document.getElementById("confirm2FA")
+    ?.addEventListener("click", async () => {
+        try {
+            const otp = document.getElementById("totpCode").value;
+
+            await account.updateMfaAuthenticator({
+                type: "totp",
+                otp
+            });
+
+            const recovery = await account.createMfaRecoveryCodes();
+
+            document.getElementById("recoveryArea").hidden = false;
+
+            document.getElementById("recoveryCodes").textContent =
+                recovery.recoveryCodes.join("\n");
+
+            await account.updateMFA({ mfa: true });
+
+            showMessage("2FA aktiviert.", "success");
+
+        } catch (error) {
+            showMessage(error.message);
+        }
+    });
