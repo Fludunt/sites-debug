@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>E-Mail bestätigen | Fludunt</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<header class="topbar">
+    <a href="index.html" class="brand">Fludunt</a>
+
+    <select class="theme-select" aria-label="Design auswählen">
+        <option value="system">System</option>
+        <option value="light">Hell</option>
+        <option value="dark">Dunkel</option>
+    </select>
+</header>
+
+<main>
+    <section class="card">
+        <h1>E-Mail bestätigen</h1>
+
+        <p class="subtitle" id="verificationText">
+            Deine E-Mail-Adresse wird überprüft ...
+        </p>
+
+        <div id="message" class="message" role="status"></div>
+
+        <a href="home.html" class="btn">
+            Weiter zu Home
+        </a>
+
+        <a href="login.html" class="btn secondary">
+            Zur Anmeldung
+        </a>
+    </section>
+</main>
+
+<script type="module" src="auth.js"></script>
+</body>
+</html>
