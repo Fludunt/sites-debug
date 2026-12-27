@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Registrieren | Fludunt</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<header class="topbar">
+    <a href="index.html" class="brand">Fludunt</a>
+
+    <select class="theme-select" aria-label="Design auswählen">
+        <option value="system">System</option>
+        <option value="light">Hell</option>
+        <option value="dark">Dunkel</option>
+    </select>
+</header>
+
+<main>
+    <section class="card">
+        <h1>Konto erstellen</h1>
+        <p class="subtitle">Starte mit deinem Fludunt-Konto.</p>
+
+        <form id="registerForm">
+            <div class="field">
+                <label for="name">Benutzername</label>
+                <input id="name" required autocomplete="name">
+            </div>
+
+            <div class="field">
+                <label for="email">E-Mail-Adresse</label>
+                <input id="email" type="email" required autocomplete="email">
+            </div>
+
+            <div class="field">
+                <label for="password">Passwort</label>
+                <input id="password" type="password"
+                       minlength="8" required autocomplete="new-password">
+            </div>
+
+            <div class="field">
+                <label for="confirmPassword">Passwort bestätigen</label>
+                <input id="confirmPassword" type="password"
+                       minlength="8" required autocomplete="new-password">
+            </div>
+
+            <div id="message" class="message" role="status"></div>
+
+            <button class="btn" type="submit">
+                Registrieren
+            </button>
+        </form>
+
+        <p class="footer-text">
+            Bereits registriert?
+            <a href="login.html">Anmelden</a>
+        </p>
+    </section>
+</main>
+
+<script type="module" src="auth.js"></script>
+</body>
+</html>
