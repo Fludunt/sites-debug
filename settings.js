@@ -292,3 +292,68 @@ document.getElementById("confirm2FA")
             showMessage(error.message);
         }
     });
+
+// Profilbild laden
+const profileImage = document.getElementById("profileImage");
+
+if (profileImage && user) {
+    const mode = user.prefs?.avatarMode || "auto";
+
+    profileImage.src = getProfileImage(user, mode);
+}
+
+// Standardbild aktivieren
+document.getElementById("resetAvatar")
+    ?.addEventListener("click", async () => {
+        try {
+            const current = await account.get();
+
+            await account.updatePrefs({
+                prefs: {
+                    ...current.prefs,
+                    avatarMode: "default"
+                }
+            });
+
+            profileImage.src = getProfileImage(
+                current,
+                "default"
+            );
+
+            showMessage(
+                "Standardprofilbild aktiviert.",
+                "success"
+            );
+
+        } catch (error) {
+            showMessage(error.message);
+        }
+    });
+
+// Automatisches Anbieterbild aktivieren
+document.getElementById("oauthAvatar")
+    ?.addEventListener("click", async () => {
+        try {
+            const current = await account.get();
+
+            await account.updatePrefs({
+                prefs: {
+                    ...current.prefs,
+                    avatarMode: "auto"
+                }
+            });
+
+            profileImage.src = getProfileImage(
+                current,
+                "auto"
+            );
+
+            showMessage(
+                "Automatisches Profilbild aktiviert.",
+                "success"
+            );
+
+        } catch (error) {
+            showMessage(error.message);
+        }
+    });
