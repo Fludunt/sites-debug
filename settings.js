@@ -1,359 +1,694 @@
 import {
     account,
+    avatars,
     requireAuth,
     showMessage,
     logout,
-    initTheme
-} from "./app.js";
-
-import {
-    avatars,
+    initTheme,
     getProfileImage,
-    OAuthProvider,
-    loginWithProvider
+    OAuthProvider
 } from "./app.js";
 
 initTheme();
 
-const user = await requireAuth();
+// ========================================
+// GRUNDLAGEN
+// ========================================
 
-if (user) {
-    const nameForm = document.getElementById("nameForm");
+const $ = id => document.getElementById(id);
 
-    if (nameForm) {
-        document.getElementById("displayName").value = user.name || "";
+let user = await requireAuth();
 
-        nameForm.addEventListener("submit", async event => {
-            event.preventDefault();
+function value(id) {
+    return $(id)?.value || "";
+}
 
-            try {
-                await account.updateName({
-                    name: document.getElementById("displayName").value.trim()
-                });
+function message(text, success = false) {
+    showMessage(
+        text,
+        success ? "success" : "error"
+    );
+}
 
-                showMessage("Name gespeichert.", "success");
+function errorMessage(error) {
+    message(error?.message || "Ein Fehler ist aufgetreten.");
+}
 
-            } catch (error) {
-                showMessage(error.message);
-            }
-        });
-    }
-
-    const emailStatus = document.getElementById("emailStatus");
-
-    if (emailStatus) {
-        emailStatus.textContent = user.emailVerification
-            ? "Deine E-Mail-Adresse ist bestätigt."
-            : "Deine E-Mail-Adresse ist noch nicht bestätigt.";
-    }
-
-    const verifyBtn = document.getElementById("verifyBtn");
-
-    if (verifyBtn) {
-        verifyBtn.disabled = user.emailVerification;
-
-        verifyBtn.addEventListener("click", async () => {
-            try {
-                await account.createVerification({
-                    url: new URL(
-                        "verify_email_complete.html",
-                        window.location.href
-                    ).href
-                });
-
-                showMessage(
-                    "Bestätigungs-E-Mail wurde gesendet.",
-                    "success"
-                );
-
-            } catch (error) {
-                showMessage(error.message);
-            }
-        });
-    }
-
-    const emailForm = document.getElementById("emailForm");
-
-    if (emailForm) {
-        emailForm.addEventListener("submit", async event => {
-            event.preventDefault();
-
-            try {
-                await account.updateEmail({
-                    email: document.getElementById("newEmail").value.trim(),
-                    password: document.getElementById("emailPassword").value
-                });
-
-                emailForm.reset();
-
-                showMessage(
-                    "E-Mail-Adresse geändert. Prüfe gegebenenfalls die Verifizierung.",
-                    "success"
-                );
-
-            } catch (error) {
-                showMessage(error.message);
-            }
-        });
-    }
-
-    const passwordForm = document.getElementById("passwordForm");
-
-    if (passwordForm) {
-        passwordForm.addEventListener("submit", async event => {
-            event.preventDefault();
-
-            try {
-                await account.updatePassword({
-                    password: document.getElementById("newPassword").value,
-                    oldPassword: document.getElementById("oldPassword").value
-                });
-
-                passwordForm.reset();
-
-                showMessage(
-                    "Passwort erfolgreich geändert.",
-                    "success"
-                );
-
-            } catch (error) {
-                showMessage(error.message);
-            }
-        });
-    }
-
-    const logoutOthersBtn = document.getElementById("logoutOthersBtn");
-
-    if (logoutOthersBtn) {
-        logoutOthersBtn.addEventListener("click", async () => {
-            try {
-                await account.deleteSessions();
-
-                showMessage(
-                    "Die Sitzungen wurden beendet. Melde dich gegebenenfalls erneut an.",
-                    "success"
-                );
-
-            } catch (error) {
-                showMessage(error.message);
-            }
-        });
-    }
-
-    const logoutBtn = document.getElementById("logoutBtn");
-
-    if (logoutBtn) {
-        logoutBtn.addEventListener("click", logout);
+function setBusy(button, busy) {
+    if (button) {
+        button.disabled = busy;
     }
 }
 
-// Passwortfelder anzeigen / verstecken
-document.querySelectorAll(".show-password").forEach(checkbox => {
-    checkbox.addEventListener("change", () => {
-        document.querySelectorAll(
-            '#passwordForm input[type="password"],' +
-            '#passwordForm input[type="text"]'
-        ).forEach(input => {
-            input.type = checkbox.checked ? "text" : "password";
-        });
-    });
-});
-
-// Benutzer-ID anzeigen
-const userIdInput = document.getElementById("userId");
-
-if (userIdInput && user) {
-    userIdInput.value = user.$id;
+async function refreshUser() {
+    user = await account.get();
+    return user;
 }
 
-// Benutzer-ID kopieren
-document.getElementById("copyUserId")
-    ?.addEventListener("click", async () => {
-        await navigator.clipboard.writeText(user.$id);
-        showMessage("Benutzer-ID kopiert.", "success");
+async function updatePreferences(changes) {
+    const current = await refreshUser();
+
+    await account.updatePrefs({
+        prefs: {
+            ...(current.prefs || {}),
+            ...changes
+        }
     });
 
-// Passwortbestätigung für das bestehende Formular
-const passwordForm = document.getElementById("passwordForm");
+    return await refreshUser();
+}
 
-if (passwordForm) {
-    // Alten Submit-Handler in settings.js entfernen!
-    passwordForm.addEventListener("submit", async event => {
+async function runButton(id, callback) {
+    const button = $(id);
+
+    if (!button) return;
+
+    button.addEventListener("click", async () => {
+        setBusy(button, true);
+
+        try {
+            await callback();
+        } catch (error) {
+            errorMessage(error);
+        } finally {
+            setBusy(button, false);
+        }
+    });
+}
+
+async function runForm(id, callback) {
+    const form = $(id);
+
+    if (!form) return;
+
+    form.addEventListener("submit", async event => {
         event.preventDefault();
 
-        const oldPassword =
-            document.getElementById("oldPassword").value;
+        const button = form.querySelector(
+            'button[type="submit"]'
+        );
 
-        const newPassword =
-            document.getElementById("newPassword").value;
+        setBusy(button, true);
 
-        const confirmPassword =
-            document.getElementById("confirmPassword").value;
+        try {
+            await callback(form);
+        } catch (error) {
+            errorMessage(error);
+        } finally {
+            setBusy(button, false);
+        }
+    });
+}
 
-        if (newPassword !== confirmPassword) {
-            showMessage("Die neuen Passwörter stimmen nicht überein.");
+// ========================================
+// EINSTELLUNGEN
+// ========================================
+
+if (user) {
+
+    // Benutzer-ID anzeigen
+    if ($("userId")) {
+        $("userId").value = user.$id;
+    }
+
+    // Benutzername anzeigen
+    if ($("displayName")) {
+        $("displayName").value = user.name || "";
+    }
+
+    // Benutzer-ID kopieren
+    await runButton("copyUserId", async () => {
+        await navigator.clipboard.writeText(user.$id);
+
+        message("Benutzer-ID kopiert.", true);
+    });
+
+    // Benutzername ändern
+    await runForm("nameForm", async () => {
+        const name = value("displayName").trim();
+
+        if (!name) {
+            throw new Error(
+                "Bitte gib einen Benutzernamen ein."
+            );
+        }
+
+        await account.updateName({ name });
+
+        await refreshUser();
+
+        message("Benutzername gespeichert.", true);
+    });
+
+    // ========================================
+    // PROFILBILDER OHNE STORAGE-BUCKET
+    // ========================================
+
+    function displayAvatar() {
+        const image = $("profileImage");
+
+        if (!image) return;
+
+        const mode = user.prefs?.avatarMode || "auto";
+
+        image.src = getProfileImage(user, mode);
+    }
+
+    displayAvatar();
+
+    // Automatisches Profilbild
+    await runButton("oauthAvatar", async () => {
+        await updatePreferences({
+            avatarMode: "auto"
+        });
+
+        displayAvatar();
+
+        message(
+            "Automatisches Profilbild aktiviert.",
+            true
+        );
+    });
+
+    // Standardprofilbild
+    await runButton("resetAvatar", async () => {
+        await updatePreferences({
+            avatarMode: "default"
+        });
+
+        displayAvatar();
+
+        message(
+            "Standardprofilbild aktiviert.",
+            true
+        );
+    });
+
+    // Eigene Uploads bleiben deaktiviert,
+    // solange keine dauerhafte Dateispeicherung
+    // eingerichtet ist.
+    if ($("uploadAvatar")) {
+        $("uploadAvatar").disabled = true;
+        $("uploadAvatar").title =
+            "Für eigene Bilddateien ist noch ein Speicherort nötig.";
+    }
+
+    // ========================================
+    // E-MAIL-VERIFIZIERUNG
+    // ========================================
+
+    function updateEmailStatus() {
+        if ($("emailStatus")) {
+            $("emailStatus").textContent =
+                user.emailVerification
+                    ? "Deine E-Mail-Adresse ist bestätigt."
+                    : "Deine E-Mail-Adresse ist nicht bestätigt.";
+        }
+
+        if ($("verifyBtn")) {
+            $("verifyBtn").disabled =
+                user.emailVerification;
+        }
+    }
+
+    updateEmailStatus();
+
+    await runButton("verifyBtn", async () => {
+        await account.createVerification({
+            url: new URL(
+                "verify_email_complete.html",
+                location.href
+            ).href
+        });
+
+        message(
+            "Bestätigungs-E-Mail gesendet.",
+            true
+        );
+    });
+
+    // ========================================
+    // E-MAIL-ADRESSE ÄNDERN
+    // ========================================
+
+    await runForm("emailForm", async form => {
+        const email = value("newEmail").trim();
+        const password = value("emailPassword");
+
+        if (!email || !password) {
+            throw new Error(
+                "Bitte alle Felder ausfüllen."
+            );
+        }
+
+        await account.updateEmail({
+            email,
+            password
+        });
+
+        form.reset();
+
+        await refreshUser();
+        updateEmailStatus();
+
+        message("E-Mail-Adresse geändert.", true);
+    });
+
+    // ========================================
+    // PASSWORT ANZEIGEN
+    // ========================================
+
+    document.querySelectorAll(
+        ".show-password"
+    ).forEach(checkbox => {
+
+        checkbox.addEventListener("change", () => {
+            const form = checkbox.closest("form");
+
+            if (!form) return;
+
+            form.querySelectorAll(
+                'input[data-password], input[type="password"]'
+            ).forEach(input => {
+
+                if (
+                    input.type === "password" ||
+                    input.dataset.password === "true"
+                ) {
+                    input.dataset.password = "true";
+
+                    input.type = checkbox.checked
+                        ? "text"
+                        : "password";
+                }
+            });
+        });
+    });
+
+    // ========================================
+    // PASSWORT ÄNDERN
+    // ========================================
+
+    await runForm("passwordForm", async form => {
+        const oldPassword = value("oldPassword");
+        const newPassword = value("newPassword");
+        const confirmation = value("confirmPassword");
+
+        if (!oldPassword || !newPassword) {
+            throw new Error(
+                "Bitte alle Passwortfelder ausfüllen."
+            );
+        }
+
+        if (newPassword.length < 8) {
+            throw new Error(
+                "Das neue Passwort muss mindestens 8 Zeichen haben."
+            );
+        }
+
+        if (newPassword !== confirmation) {
+            throw new Error(
+                "Die neuen Passwörter stimmen nicht überein."
+            );
+        }
+
+        await account.updatePassword({
+            password: newPassword,
+            oldPassword
+        });
+
+        form.reset();
+
+        message(
+            "Passwort erfolgreich geändert.",
+            true
+        );
+    });
+
+    // ========================================
+    // PASSKEY ERSTELLEN
+    // ========================================
+
+    await runButton("createPasskey", async () => {
+        if (
+            !window.PublicKeyCredential ||
+            !PublicKeyCredential.parseCreationOptionsFromJSON
+        ) {
+            throw new Error(
+                "Dein Browser unterstützt diese Passkey-Funktion nicht."
+            );
+        }
+
+        const name =
+            value("passkeyName").trim() || "Mein Gerät";
+
+        const challenge = await account.createPasskey({
+            name
+        });
+
+        const credential =
+            await navigator.credentials.create({
+                publicKey:
+                    PublicKeyCredential
+                        .parseCreationOptionsFromJSON(
+                            challenge.publicKey
+                        )
+            });
+
+        if (!credential) {
+            throw new Error(
+                "Passkey-Erstellung abgebrochen."
+            );
+        }
+
+        await account.updatePasskeyVerification({
+            passkeyId: challenge.passkeyId,
+            credential: credential.toJSON()
+        });
+
+        message(
+            "Passkey erfolgreich erstellt.",
+            true
+        );
+
+        if ($("passkeyName")) {
+            $("passkeyName").value = "";
+        }
+
+        await loadPasskeys();
+    });
+
+    // ========================================
+    // PASSKEYS ANZEIGEN
+    // ========================================
+
+    async function loadPasskeys() {
+        const container = $("passkeyList");
+
+        if (!container) return;
+
+        container.replaceChildren();
+
+        try {
+            const response = await account.listPasskeys();
+
+            const passkeys = response.passkeys || [];
+
+            if (passkeys.length === 0) {
+                container.textContent =
+                    "Noch keine Passkeys vorhanden.";
+                return;
+            }
+
+            for (const passkey of passkeys) {
+                const row = document.createElement("div");
+                row.className = "row";
+                row.style.marginTop = "15px";
+
+                const name = document.createElement("span");
+                name.textContent =
+                    passkey.name || "Unbenannter Passkey";
+
+                const remove = document.createElement("button");
+                remove.type = "button";
+                remove.className = "btn danger";
+                remove.textContent = "Entfernen";
+
+                remove.addEventListener("click", async () => {
+                    if (!confirm(
+                        "Diesen Passkey wirklich entfernen?"
+                    )) return;
+
+                    remove.disabled = true;
+
+                    try {
+                        await account.deletePasskey({
+                            passkeyId: passkey.$id
+                        });
+
+                        message(
+                            "Passkey entfernt.",
+                            true
+                        );
+
+                        await loadPasskeys();
+                    } catch (error) {
+                        errorMessage(error);
+                        remove.disabled = false;
+                    }
+                });
+
+                row.append(name, remove);
+                container.append(row);
+            }
+
+        } catch (error) {
+            container.textContent =
+                "Passkeys konnten nicht geladen werden.";
+
+            console.error(error);
+        }
+    }
+
+    await loadPasskeys();
+
+    // ========================================
+    // 2FA EINRICHTEN
+    // ========================================
+
+    await runButton("setup2FA", async () => {
+        if (user.mfa) {
+            message(
+                "2FA ist bereits aktiviert.",
+                true
+            );
             return;
         }
 
-        try {
-            await account.updatePassword({
-                password: newPassword,
-                oldPassword
-            });
-
-            passwordForm.reset();
-            showMessage("Passwort geändert.", "success");
-
-        } catch (error) {
-            showMessage(error.message);
-        }
-    });
-}
-
-// Passkey registrieren
-document.getElementById("createPasskey")
-    ?.addEventListener("click", async () => {
-        try {
-            const name =
-                document.getElementById("passkeyName").value.trim()
-                || "Mein Gerät";
-
-            const challenge = await account.createPasskey({ name });
-
-            const credential = await navigator.credentials.create({
-                publicKey:
-                    PublicKeyCredential.parseCreationOptionsFromJSON(
-                        challenge.publicKey
-                    )
-            });
-
-            if (!credential) return;
-
-            await account.updatePasskeyVerification({
-                passkeyId: challenge.passkeyId,
-                credential: credential.toJSON()
-            });
-
-            showMessage("Passkey erfolgreich erstellt.", "success");
-
-        } catch (error) {
-            showMessage(error.message);
-        }
-    });
-
-// 2FA einrichten
-document.getElementById("setup2FA")
-    ?.addEventListener("click", async () => {
-        try {
-            const response = await account.createMfaAuthenticator({
+        const response =
+            await account.createMfaAuthenticator({
                 type: "totp"
             });
 
-            document.getElementById("totpSetup").hidden = false;
+        const setup = $("totpSetup");
 
-            document.getElementById("totpSecret").textContent =
+        if (setup) setup.hidden = false;
+
+        if ($("totpSecret")) {
+            $("totpSecret").textContent =
                 response.secret;
+        }
 
-            const qr = avatars.getQR({
+        if ($("totpQR")) {
+            $("totpQR").src = avatars.getQR({
                 text: response.uri,
-                size: 200
+                size: 200,
+                margin: 1,
+                download: false
             });
-
-            document.getElementById("totpQR").src = qr;
-
-        } catch (error) {
-            showMessage(error.message);
         }
+
+        message(
+            "Scanne den QR-Code und bestätige den Code.",
+            true
+        );
     });
 
-// 2FA bestätigen
-document.getElementById("confirm2FA")
-    ?.addEventListener("click", async () => {
-        try {
-            const otp = document.getElementById("totpCode").value;
+    // ========================================
+    // 2FA BESTÄTIGEN
+    // ========================================
 
-            await account.updateMfaAuthenticator({
-                type: "totp",
-                otp
-            });
+    await runButton("confirm2FA", async () => {
+        const otp = value("totpCode").trim();
 
-            const recovery = await account.createMfaRecoveryCodes();
+        if (!/^\d{6}$/.test(otp)) {
+            throw new Error(
+                "Bitte einen gültigen 6-stelligen Code eingeben."
+            );
+        }
 
-            document.getElementById("recoveryArea").hidden = false;
+        await account.updateMfaAuthenticator({
+            type: "totp",
+            otp
+        });
 
-            document.getElementById("recoveryCodes").textContent =
+        // Recovery-Codes vor Aktivierung erzeugen.
+        const recovery =
+            await account.createMfaRecoveryCodes();
+
+        if ($("recoveryArea")) {
+            $("recoveryArea").hidden = false;
+        }
+
+        if ($("recoveryCodes")) {
+            $("recoveryCodes").textContent =
                 recovery.recoveryCodes.join("\n");
-
-            await account.updateMFA({ mfa: true });
-
-            showMessage("2FA aktiviert.", "success");
-
-        } catch (error) {
-            showMessage(error.message);
         }
+
+        // Erst aktivieren, wenn die Codes
+        // angezeigt wurden und bestätigt sind.
+        const confirmed = confirm(
+            "Hast du die Wiederherstellungscodes sicher gespeichert? " +
+            "Nach der Aktivierung benötigst du beim Login einen zweiten Faktor."
+        );
+
+        if (!confirmed) {
+            message(
+                "Speichere die Codes und bestätige anschließend die Aktivierung."
+            );
+            return;
+        }
+
+        await account.updateMFA({
+            mfa: true
+        });
+
+        await refreshUser();
+
+        if ($("totpSetup")) {
+            $("totpSetup").hidden = true;
+        }
+
+        message(
+            "Zwei-Faktor-Authentifizierung aktiviert.",
+            true
+        );
     });
 
-// Profilbild laden
-const profileImage = document.getElementById("profileImage");
+    // ========================================
+    // GOOGLE / GITHUB VERKNÜPFEN
+    // ========================================
 
-if (profileImage && user) {
-    const mode = user.prefs?.avatarMode || "auto";
+    function connectProvider(provider) {
+        return account.createOAuth2Session({
+            provider,
+            success: new URL(
+                "sicherheit.html",
+                location.href
+            ).href,
+            failure: new URL(
+                "sicherheit.html",
+                location.href
+            ).href
+        });
+    }
 
-    profileImage.src = getProfileImage(user, mode);
+    await runButton("connectGoogle", async () => {
+        await connectProvider(OAuthProvider.Google);
+    });
+
+    await runButton("connectGithub", async () => {
+        await connectProvider(OAuthProvider.Github);
+    });
+
+    // ========================================
+    // VERKNÜPFTE DIENSTE ANZEIGEN
+    // ========================================
+
+    async function loadIdentities() {
+        const container = $("linkedAccounts");
+
+        if (!container) return;
+
+        container.replaceChildren();
+
+        try {
+            const response = await account.listIdentities();
+
+            const identities = response.identities || [];
+
+            if (identities.length === 0) {
+                container.textContent =
+                    "Keine externen Dienste verknüpft.";
+                return;
+            }
+
+            for (const identity of identities) {
+                const row = document.createElement("div");
+
+                row.className = "row";
+                row.style.marginTop = "15px";
+
+                const label = document.createElement("span");
+
+                label.textContent =
+                    `${identity.provider}: ${
+                        identity.providerEmail ||
+                        identity.providerUid ||
+                        "Verbunden"
+                    }`;
+
+                const button = document.createElement("button");
+
+                button.type = "button";
+                button.className = "btn secondary";
+                button.textContent = "Trennen";
+
+                button.addEventListener("click", async () => {
+                    if (!confirm(
+                        "Diesen Anmeldedienst wirklich trennen? " +
+                        "Stelle sicher, dass du eine andere Anmeldemethode hast."
+                    )) return;
+
+                    button.disabled = true;
+
+                    try {
+                        await account.deleteIdentity({
+                            identityId: identity.$id
+                        });
+
+                        message(
+                            "Anmeldedienst getrennt.",
+                            true
+                        );
+
+                        await loadIdentities();
+
+                    } catch (error) {
+                        errorMessage(error);
+                        button.disabled = false;
+                    }
+                });
+
+                row.append(label, button);
+                container.append(row);
+            }
+
+        } catch (error) {
+            container.textContent =
+                "Verknüpfte Dienste konnten nicht geladen werden.";
+
+            console.error(error);
+        }
+    }
+
+    await loadIdentities();
+
+    // ========================================
+    // ABMELDEN
+    // ========================================
+
+    await runButton("logoutBtn", logout);
+
+    // ========================================
+    // SICHERHEITSKRITISCHE FUNKTIONEN
+    // ========================================
+
+    // Diese Funktionen werden in Teil 2
+    // mit erneuter Authentifizierung umgesetzt.
+    //
+    // Bis dahin keine unsichere Löschung
+    // oder ungeprüfte Sitzungsbeendigung.
+
+    if ($("logoutOthersBtn")) {
+        $("logoutOthersBtn").disabled = true;
+        $("logoutOthersBtn").title =
+            "Wird in Teil 2 fertiggestellt.";
+    }
+
+    if ($("deleteAccountBtn")) {
+        $("deleteAccountBtn").disabled = true;
+        $("deleteAccountBtn").title =
+            "Sichere Kontolöschung folgt in Teil 2.";
+    }
 }
-
-// Standardbild aktivieren
-document.getElementById("resetAvatar")
-    ?.addEventListener("click", async () => {
-        try {
-            const current = await account.get();
-
-            await account.updatePrefs({
-                prefs: {
-                    ...current.prefs,
-                    avatarMode: "default"
-                }
-            });
-
-            profileImage.src = getProfileImage(
-                current,
-                "default"
-            );
-
-            showMessage(
-                "Standardprofilbild aktiviert.",
-                "success"
-            );
-
-        } catch (error) {
-            showMessage(error.message);
-        }
-    });
-
-// Automatisches Anbieterbild aktivieren
-document.getElementById("oauthAvatar")
-    ?.addEventListener("click", async () => {
-        try {
-            const current = await account.get();
-
-            await account.updatePrefs({
-                prefs: {
-                    ...current.prefs,
-                    avatarMode: "auto"
-                }
-            });
-
-            profileImage.src = getProfileImage(
-                current,
-                "auto"
-            );
-
-            showMessage(
-                "Automatisches Profilbild aktiviert.",
-                "success"
-            );
-
-        } catch (error) {
-            showMessage(error.message);
-        }
-    });
