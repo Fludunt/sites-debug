@@ -6,6 +6,13 @@ import {
     initTheme
 } from "./app.js";
 
+import {
+    avatars,
+    getProfileImage,
+    OAuthProvider,
+    loginWithProvider
+} from "./app.js";
+
 initTheme();
 
 const user = await requireAuth();
