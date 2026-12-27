@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Sicherheit | Fludunt</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<header class="topbar">
+    <a href="home.html" class="brand">Fludunt</a>
+
+    <select class="theme-select" aria-label="Design auswählen">
+        <option value="system">System</option>
+        <option value="light">Hell</option>
+        <option value="dark">Dunkel</option>
+    </select>
+</header>
+
+<main class="dashboard">
+    <h1>Kontosicherheit</h1>
+    <p class="subtitle">Verwalte den Schutz deines Kontos.</p>
+
+    <section class="card">
+        <h2>E-Mail-Verifizierung</h2>
+        <p class="muted" id="emailStatus">Wird geprüft ...</p>
+
+        <button id="verifyBtn" class="btn secondary">
+            Bestätigungs-E-Mail senden
+        </button>
+    </section>
+
+    <section class="card">
+        <h2>E-Mail-Adresse ändern</h2>
+
+        <form id="emailForm">
+            <div class="field">
+                <label for="newEmail">Neue E-Mail-Adresse</label>
+                <input id="newEmail" type="email" required>
+            </div>
+
+            <div class="field">
+                <label for="emailPassword">Aktuelles Passwort</label>
+                <input id="emailPassword" type="password" required>
+            </div>
+
+            <button class="btn" type="submit">
+                E-Mail ändern
+            </button>
+        </form>
+    </section>
+
+    <section class="card">
+        <h2>Passwort ändern</h2>
+
+        <form id="passwordForm">
+            <div class="field">
+                <label for="oldPassword">Aktuelles Passwort</label>
+                <input id="oldPassword" type="password" required>
+            </div>
+
+            <div class="field">
+                <label for="newPassword">Neues Passwort</label>
+                <input id="newPassword" type="password"
+                       minlength="8" required>
+            </div>
+
+            <button class="btn" type="submit">
+                Passwort ändern
+            </button>
+        </form>
+
+        <p class="footer-text">
+            <a href="forgot.html">Passwort vergessen?</a>
+        </p>
+    </section>
+
+    <section class="card">
+        <h2>Aktive Sitzungen</h2>
+        <p class="muted">Melde andere Geräte von deinem Konto ab.</p>
+
+        <button id="logoutOthersBtn" class="btn secondary">
+            Andere Sitzungen beenden
+        </button>
+
+        <button id="logoutBtn" class="btn secondary">
+            Dieses Gerät abmelden
+        </button>
+    </section>
+
+    <section class="card">
+        <h2>Konto löschen</h2>
+        <p class="muted">
+            Diese Aktion benötigt eine gesonderte, sichere
+            serverseitige Implementierung.
+        </p>
+
+        <button class="btn danger" disabled>
+            Konto löschen
+        </button>
+    </section>
+
+    <div id="message" class="message" role="status"></div>
+
+    <a href="settings.html" class="btn secondary">
+        Zurück
+    </a>
+</main>
+
+<script type="module" src="settings.js"></script>
+</body>
+</html>
