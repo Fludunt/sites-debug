@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Home | Fludunt</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<header class="topbar">
+    <a href="home.html" class="brand">Fludunt</a>
+
+    <div class="top-actions">
+        <select class="theme-select" aria-label="Design auswählen">
+            <option value="system">System</option>
+            <option value="light">Hell</option>
+            <option value="dark">Dunkel</option>
+        </select>
+    </div>
+</header>
+
+<main class="dashboard">
+    <section class="card">
+        <h1>Hallo, <span id="username">...</span></h1>
+        <p class="subtitle">Willkommen in deinem persönlichen Bereich.</p>
+
+        <div class="row">
+            <div>
+                <h2>Dein Konto</h2>
+                <p class="muted" id="userEmail">Wird geladen ...</p>
+            </div>
+
+            <a href="settings.html" class="btn">
+                Einstellungen
+            </a>
+        </div>
+
+        <div class="divider"></div>
+
+        <div class="row">
+            <div>
+                <h2>Kontosicherheit</h2>
+                <p class="muted" id="verificationStatus">
+                    Wird geprüft ...
+                </p>
+            </div>
+
+            <a href="sicherheit.html" class="btn secondary">
+                Sicherheit
+            </a>
+        </div>
+    </section>
+
+    <button id="logoutBtn" class="btn secondary">
+        Abmelden
+    </button>
+</main>
+
+<script type="module" src="app.js"></script>
+</body>
+</html>
