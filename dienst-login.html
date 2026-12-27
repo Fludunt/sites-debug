@@ -1,0 +1,249 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+
+    <title>Mit Dienst anmelden | Fludunt</title>
+    <link rel="stylesheet" href="style.css">
+
+    <style>
+        .provider-list {
+            display: grid;
+            gap: 12px;
+        }
+
+        .provider-btn {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 15px;
+
+            width: 100%;
+            padding: 16px 18px;
+
+            border: 1px solid var(--border);
+            border-radius: 14px;
+
+            background: var(--surface);
+            color: var(--text);
+
+            font-weight: 600;
+            text-align: left;
+            cursor: pointer;
+
+            transition:
+                border-color .2s,
+                background .2s,
+                transform .2s;
+        }
+
+        .provider-btn:hover:not(:disabled) {
+            border-color: var(--primary);
+            background: var(--bg);
+            transform: translateY(-1px);
+        }
+
+        .provider-btn:disabled {
+            opacity: .55;
+            cursor: not-allowed;
+        }
+
+        .provider-name {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+        }
+
+        .provider-icon {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+
+            width: 42px;
+            height: 42px;
+
+            border-radius: 12px;
+            background: var(--bg);
+            border: 1px solid var(--border);
+
+            font-size: 17px;
+            font-weight: 800;
+        }
+
+        .provider-arrow {
+            color: var(--muted);
+            font-size: 20px;
+        }
+
+        .badge {
+            padding: 6px 10px;
+            border-radius: 8px;
+
+            background: var(--bg);
+            color: var(--muted);
+
+            font-size: 12px;
+            font-weight: 500;
+        }
+
+        .provider-description {
+            margin: 0 0 25px;
+            color: var(--muted);
+            line-height: 1.6;
+        }
+
+        .back-link {
+            display: block;
+            margin-top: 25px;
+            text-align: center;
+        }
+    </style>
+</head>
+
+<body>
+
+<header class="topbar">
+    <a href="index.html" class="brand">Fludunt</a>
+
+    <select class="theme-select" aria-label="Design auswählen">
+        <option value="system">System</option>
+        <option value="light">Hell</option>
+        <option value="dark">Dunkel</option>
+    </select>
+</header>
+
+<main>
+    <section class="card">
+
+        <h1>Mit Dienst anmelden</h1>
+
+        <p class="provider-description">
+            Wähle einen Anbieter, um dich sicher
+            bei Fludunt anzumelden.
+        </p>
+
+        <div class="provider-list">
+
+            <button
+                id="googleLogin"
+                type="button"
+                class="provider-btn"
+            >
+                <span class="provider-name">
+                    <span class="provider-icon">G</span>
+                    Google
+                </span>
+
+                <span class="provider-arrow">›</span>
+            </button>
+
+            <button
+                id="githubLogin"
+                type="button"
+                class="provider-btn"
+            >
+                <span class="provider-name">
+                    <span class="provider-icon">GH</span>
+                    GitHub
+                </span>
+
+                <span class="provider-arrow">›</span>
+            </button>
+
+            <button
+                id="discordLogin"
+                type="button"
+                class="provider-btn"
+            >
+                <span class="provider-name">
+                    <span class="provider-icon">D</span>
+                    Discord
+                </span>
+
+                <span class="provider-arrow">›</span>
+            </button>
+
+            <button
+                id="dropboxLogin"
+                type="button"
+                class="provider-btn"
+            >
+                <span class="provider-name">
+                    <span class="provider-icon">DB</span>
+                    Dropbox
+                </span>
+
+                <span class="provider-arrow">›</span>
+            </button>
+
+            <button
+                type="button"
+                class="provider-btn"
+                disabled
+            >
+                <span class="provider-name">
+                    <span class="provider-icon">S</span>
+                    Spotify
+                </span>
+
+                <span class="badge">Kommt bald</span>
+            </button>
+
+        </div>
+
+        <div id="message" class="message" role="status"></div>
+
+        <a href="login.html" class="back-link">
+            Zurück zur Anmeldung
+        </a>
+
+    </section>
+</main>
+
+<script type="module">
+    import {
+        initTheme,
+        account,
+        showMessage,
+        OAuthProvider
+    } from "./app.js";
+
+    initTheme();
+
+    const providers = {
+        googleLogin: OAuthProvider.Google,
+        githubLogin: OAuthProvider.Github,
+        discordLogin: OAuthProvider.Discord,
+        dropboxLogin: OAuthProvider.Dropbox
+    };
+
+    for (const [buttonId, provider] of Object.entries(providers)) {
+        const button = document.getElementById(buttonId);
+
+        button.addEventListener("click", async () => {
+            button.disabled = true;
+
+            try {
+                await account.createOAuth2Session({
+                    provider,
+                    success: new URL(
+                        "home.html",
+                        window.location.href
+                    ).href,
+                    failure: new URL(
+                        "dienst-login.html",
+                        window.location.href
+                    ).href
+                });
+
+            } catch (error) {
+                showMessage(error.message);
+                button.disabled = false;
+            }
+        });
+    }
+</script>
+
+</body>
+</html>
