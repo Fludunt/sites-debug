@@ -1,7 +1,9 @@
 import {
     Client,
     Account,
-    ID
+    Avatars,
+    ID,
+    OAuthProvider
 } from "https://cdn.jsdelivr.net/npm/appwrite@21.5.0/+esm";
 
 import {
