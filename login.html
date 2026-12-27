@@ -20,19 +20,54 @@
 
 <main>
     <section class="card">
+
         <h1>Willkommen zurück</h1>
-        <p class="subtitle">Melde dich bei deinem Konto an.</p>
+
+        <p class="subtitle">
+            Melde dich bei deinem Fludunt-Konto an.
+        </p>
 
         <form id="loginForm">
+
             <div class="field">
                 <label for="email">E-Mail-Adresse</label>
-                <input id="email" type="email" required autocomplete="email">
+
+                <input
+                    id="email"
+                    type="email"
+                    placeholder="name@beispiel.de"
+                    autocomplete="email"
+                    required
+                >
             </div>
 
             <div class="field">
                 <label for="password">Passwort</label>
-                <input id="password" type="password"
-                       required autocomplete="current-password">
+
+                <input
+                    id="password"
+                    type="password"
+                    placeholder="Dein Passwort"
+                    autocomplete="current-password"
+                    required
+                >
+            </div>
+
+            <div class="field">
+                <label style="
+                    display:flex;
+                    align-items:center;
+                    gap:10px;
+                    cursor:pointer;
+                    font-weight:400;
+                ">
+                    <input
+                        id="showPassword"
+                        type="checkbox"
+                        style="width:auto;margin:0"
+                    >
+                    Passwort anzeigen
+                </label>
             </div>
 
             <div id="message" class="message" role="status"></div>
@@ -40,19 +75,33 @@
             <button class="btn" type="submit">
                 Anmelden
             </button>
+
         </form>
 
         <p class="footer-text">
-            <a href="forgot.html">Passwort vergessen?</a>
+            <a href="forgot.html">
+                Passwort vergessen?
+            </a>
         </p>
 
-        <p class="footer-text">
-            Noch kein Konto?
-            <a href="register.html">Registrieren</a>
-        </p>
-    </section>
-</main>
+        <div class="divider"></div>
 
-<script type="module" src="auth.js"></script>
-</body>
-</html>
+        <button
+            id="googleLogin"
+            type="button"
+            class="btn secondary"
+        >
+            Mit Google anmelden
+        </button>
+
+        <button
+            id="githubLogin"
+            type="button"
+            class="btn secondary"
+        >
+            Mit GitHub anmelden
+        </button>
+
+        <button
+            id="passkeyLogin"
+      
