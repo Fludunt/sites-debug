@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Passwort zurücksetzen | Fludunt</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<header class="topbar">
+    <a href="index.html" class="brand">Fludunt</a>
+
+    <select class="theme-select" aria-label="Design auswählen">
+        <option value="system">System</option>
+        <option value="light">Hell</option>
+        <option value="dark">Dunkel</option>
+    </select>
+</header>
+
+<main>
+    <section class="card">
+        <h1>Passwort zurücksetzen</h1>
+        <p class="subtitle" id="description">
+            Wir senden dir einen Link zum Zurücksetzen.
+        </p>
+
+        <form id="forgotForm">
+            <div class="field">
+                <label for="email">E-Mail-Adresse</label>
+                <input id="email" type="email" required autocomplete="email">
+            </div>
+
+            <button class="btn" type="submit">
+                Link senden
+            </button>
+        </form>
+
+        <form id="resetForm" hidden>
+            <div class="field">
+                <label for="newPassword">Neues Passwort</label>
+                <input id="newPassword" type="password"
+                       minlength="8" required autocomplete="new-password">
+            </div>
+
+            <div class="field">
+                <label for="confirmPassword">Passwort bestätigen</label>
+                <input id="confirmPassword" type="password"
+                       minlength="8" required autocomplete="new-password">
+            </div>
+
+            <button class="btn" type="submit">
+                Passwort speichern
+            </button>
+        </form>
+
+        <div id="message" class="message" role="status"></div>
+
+        <p class="footer-text">
+            <a href="login.html">Zurück zur Anmeldung</a>
+        </p>
+    </section>
+</main>
+
+<script type="module" src="auth.js"></script>
+</body>
+</html>
