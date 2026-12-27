@@ -107,3 +107,31 @@ if (window.location.pathname.endsWith("/home.html")) {
                 : "E-Mail-Adresse noch nicht bestätigt";
     }
 }
+
+export const avatars = new Avatars(client);
+
+export { OAuthProvider };
+
+export function getProfileImage(user, mode = "auto") {
+    if (mode === "default") {
+        return avatars.getInitials({
+            name: user.name || "Fludunt",
+            width: 256,
+            height: 256
+        });
+    }
+
+    return avatars.getPhoto({
+        userId: user.$id,
+        width: 256,
+        height: 256
+    });
+}
+
+export async function loginWithProvider(provider) {
+    await account.createOAuth2Session({
+        provider,
+        success: new URL("home.html", location.href).href,
+        failure: new URL("login.html", location.href).href
+    });
+}
