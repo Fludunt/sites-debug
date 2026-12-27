@@ -19,40 +19,93 @@
 </header>
 
 <main class="dashboard">
+
+    <h1>Einstellungen</h1>
+    <p class="subtitle">Verwalte dein Fludunt-Profil.</p>
+
     <section class="card">
-        <h1>Einstellungen</h1>
-        <p class="subtitle">Verwalte dein Profil.</p>
+        <h2>Profilbild</h2>
 
-        <form id="nameForm">
-            <div class="field">
-                <label for="displayName">Anzeigename</label>
-                <input id="displayName" required maxlength="128">
-            </div>
+        <img
+            id="profileImage"
+            alt="Dein Profilbild"
+            width="110"
+            height="110"
+            style="border-radius:50%;object-fit:cover"
+        >
 
-            <button class="btn" type="submit">
-                Namen speichern
-            </button>
-        </form>
+        <div class="field" style="margin-top:20px">
+            <label for="avatarFile">Eigenes Bild hochladen</label>
+            <input
+                type="file"
+                id="avatarFile"
+                accept="image/png,image/jpeg,image/webp"
+            >
+        </div>
 
-        <div id="message" class="message" role="status"></div>
+        <button id="uploadAvatar" class="btn">
+            Profilbild speichern
+        </button>
+
+        <button id="oauthAvatar" class="btn secondary">
+            Anbieter-Profilbild verwenden
+        </button>
+
+        <button id="resetAvatar" class="btn secondary">
+            Standardbild verwenden
+        </button>
+    </section>
+
+    <section class="card">
+        <h2>Kontoinformationen</h2>
+
+        <div class="field">
+            <label for="userId">Benutzer-ID</label>
+
+            <input id="userId" readonly>
+        </div>
+
+        <button id="copyUserId" class="btn secondary">
+            Benutzer-ID kopieren
+        </button>
 
         <div class="divider"></div>
 
-        <div class="row">
-            <div>
-                <h2>Sicherheit</h2>
-                <p class="muted">Passwort, E-Mail und Sitzungen.</p>
+        <form id="nameForm">
+            <div class="field">
+                <label for="displayName">Benutzername</label>
+                <input
+                    id="displayName"
+                    maxlength="128"
+                    required
+                >
             </div>
 
-            <a href="sicherheit.html" class="btn secondary">
-                Öffnen
-            </a>
-        </div>
+            <button type="submit" class="btn">
+                Änderungen speichern
+            </button>
+        </form>
     </section>
 
+    <section class="card">
+        <h2>Kontosicherheit</h2>
+
+        <p class="muted">
+            Verwalte Passwörter, Passkeys,
+            Zwei-Faktor-Authentifizierung und Sitzungen.
+        </p>
+
+        <a href="sicherheit.html" class="btn">
+            Sicherheit öffnen
+        </a>
+    </section>
+
+    <div id="message" class="message" role="status"></div>
+
     <a href="home.html" class="btn secondary">
-        Zurück zu Home
+        Zurück
     </a>
+
 </main>
 
 <script type="module" src="settings.js"></script>
