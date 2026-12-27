@@ -19,12 +19,16 @@
 </header>
 
 <main class="dashboard">
-    <h1>Kontosicherheit</h1>
-    <p class="subtitle">Verwalte den Schutz deines Kontos.</p>
+
+    <h1>Sicherheit</h1>
+    <p class="subtitle">Schütze dein Fludunt-Konto.</p>
 
     <section class="card">
         <h2>E-Mail-Verifizierung</h2>
-        <p class="muted" id="emailStatus">Wird geprüft ...</p>
+
+        <p id="emailStatus" class="muted">
+            Wird geladen ...
+        </p>
 
         <button id="verifyBtn" class="btn secondary">
             Bestätigungs-E-Mail senden
@@ -32,41 +36,52 @@
     </section>
 
     <section class="card">
-        <h2>E-Mail-Adresse ändern</h2>
-
-        <form id="emailForm">
-            <div class="field">
-                <label for="newEmail">Neue E-Mail-Adresse</label>
-                <input id="newEmail" type="email" required>
-            </div>
-
-            <div class="field">
-                <label for="emailPassword">Aktuelles Passwort</label>
-                <input id="emailPassword" type="password" required>
-            </div>
-
-            <button class="btn" type="submit">
-                E-Mail ändern
-            </button>
-        </form>
-    </section>
-
-    <section class="card">
         <h2>Passwort ändern</h2>
 
         <form id="passwordForm">
+
             <div class="field">
                 <label for="oldPassword">Aktuelles Passwort</label>
-                <input id="oldPassword" type="password" required>
+                <input
+                    id="oldPassword"
+                    type="password"
+                    autocomplete="current-password"
+                    required
+                >
             </div>
 
             <div class="field">
                 <label for="newPassword">Neues Passwort</label>
-                <input id="newPassword" type="password"
-                       minlength="8" required>
+                <input
+                    id="newPassword"
+                    type="password"
+                    minlength="8"
+                    autocomplete="new-password"
+                    required
+                >
             </div>
 
-            <button class="btn" type="submit">
+            <div class="field">
+                <label for="confirmPassword">Passwort bestätigen</label>
+                <input
+                    id="confirmPassword"
+                    type="password"
+                    minlength="8"
+                    autocomplete="new-password"
+                    required
+                >
+            </div>
+
+            <label>
+                <input
+                    type="checkbox"
+                    class="show-password"
+                    style="display:inline;width:auto"
+                >
+                Passwörter anzeigen
+            </label>
+
+            <button type="submit" class="btn">
                 Passwort ändern
             </button>
         </form>
@@ -77,8 +92,133 @@
     </section>
 
     <section class="card">
-        <h2>Aktive Sitzungen</h2>
-        <p class="muted">Melde andere Geräte von deinem Konto ab.</p>
+        <h2>E-Mail-Adresse ändern</h2>
+
+        <form id="emailForm">
+
+            <div class="field">
+                <label for="newEmail">Neue E-Mail-Adresse</label>
+                <input id="newEmail" type="email" required>
+            </div>
+
+            <div class="field">
+                <label for="emailPassword">Aktuelles Passwort</label>
+                <input id="emailPassword" type="password" required>
+            </div>
+
+            <button type="submit" class="btn">
+                E-Mail ändern
+            </button>
+        </form>
+    </section>
+
+    <section class="card">
+        <h2>Passkeys</h2>
+
+        <p class="muted">
+            Melde dich mit Fingerabdruck,
+            Gesichtserkennung oder Geräte-PIN an.
+        </p>
+
+        <div class="field">
+            <label for="passkeyName">Name des Passkeys</label>
+            <input
+                id="passkeyName"
+                placeholder="Mein Windows-PC"
+            >
+        </div>
+
+        <button id="createPasskey" class="btn">
+            Passkey erstellen
+        </button>
+    </section>
+
+    <section class="card">
+        <h2>Zwei-Faktor-Authentifizierung</h2>
+
+        <p class="muted">
+            Verwende eine Authenticator-App,
+            um dein Konto zusätzlich zu schützen.
+        </p>
+
+        <button id="setup2FA" class="btn">
+            Authenticator einrichten
+        </button>
+
+        <div id="totpSetup" hidden>
+            <div class="divider"></div>
+
+            <img
+                id="totpQR"
+                alt="QR-Code für Authenticator"
+                width="200"
+                height="200"
+            >
+
+            <p id="totpSecret" class="muted"></p>
+
+            <div class="field">
+                <label for="totpCode">6-stelliger Code</label>
+                <input
+                    id="totpCode"
+                    inputmode="numeric"
+                    maxlength="6"
+                    autocomplete="one-time-code"
+                >
+            </div>
+
+            <button id="confirm2FA" class="btn">
+                2FA aktivieren
+            </button>
+        </div>
+
+        <div id="recoveryArea" hidden>
+            <div class="divider"></div>
+            <h3>Wiederherstellungscodes</h3>
+            <p class="muted">
+                Speichere diese Codes sicher.
+                Sie werden nur einmal angezeigt.
+            </p>
+            <pre id="recoveryCodes" style="white-space:pre-wrap;overflow-wrap:anywhere"></pre>
+        </div>
+    </section>
+
+    <section class="card">
+        <h2>Verknüpfte Dienste</h2>
+
+        <p class="muted">
+            Verbinde zusätzliche Anmeldemethoden.
+        </p>
+
+        <button id="connectGoogle" class="btn secondary">
+            Google verbinden
+        </button>
+
+        <button id="connectGithub" class="btn secondary">
+            GitHub verbinden
+        </button>
+
+        <div id="linkedAccounts" class="muted"></div>
+    </section>
+
+    <section class="card">
+        <h2>Sitzungen</h2>
+
+        <p class="muted">
+            Beende deine anderen Anmeldungen.
+        </p>
+
+        <div class="field">
+            <label for="sessionPassword">
+                Passwort zur Bestätigung
+            </label>
+
+            <input
+                id="sessionPassword"
+                type="password"
+                autocomplete="current-password"
+            >
+        </div>
 
         <button id="logoutOthersBtn" class="btn secondary">
             Andere Sitzungen beenden
@@ -91,13 +231,38 @@
 
     <section class="card">
         <h2>Konto löschen</h2>
+
         <p class="muted">
-            Diese Aktion benötigt eine gesonderte, sichere
-            serverseitige Implementierung.
+            Dein Konto und die zugehörigen Daten
+            werden dauerhaft entfernt.
         </p>
 
-        <button class="btn danger" disabled>
-            Konto löschen
+        <div class="field">
+            <label for="deletePassword">
+                Passwort bestätigen
+            </label>
+
+            <input
+                id="deletePassword"
+                type="password"
+                autocomplete="current-password"
+            >
+        </div>
+
+        <div class="field">
+            <label for="deleteConfirm">
+                Zur Bestätigung LÖSCHEN eingeben
+            </label>
+
+            <input
+                id="deleteConfirm"
+                autocomplete="off"
+                placeholder="LÖSCHEN"
+            >
+        </div>
+
+        <button id="deleteAccountBtn" class="btn danger">
+            Konto endgültig löschen
         </button>
     </section>
 
@@ -106,6 +271,7 @@
     <a href="settings.html" class="btn secondary">
         Zurück
     </a>
+
 </main>
 
 <script type="module" src="settings.js"></script>
