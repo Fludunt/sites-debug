@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Einstellungen | Fludunt</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<header class="topbar">
+    <a href="home.html" class="brand">Fludunt</a>
+
+    <select class="theme-select" aria-label="Design auswählen">
+        <option value="system">System</option>
+        <option value="light">Hell</option>
+        <option value="dark">Dunkel</option>
+    </select>
+</header>
+
+<main class="dashboard">
+    <section class="card">
+        <h1>Einstellungen</h1>
+        <p class="subtitle">Verwalte dein Profil.</p>
+
+        <form id="nameForm">
+            <div class="field">
+                <label for="displayName">Anzeigename</label>
+                <input id="displayName" required maxlength="128">
+            </div>
+
+            <button class="btn" type="submit">
+                Namen speichern
+            </button>
+        </form>
+
+        <div id="message" class="message" role="status"></div>
+
+        <div class="divider"></div>
+
+        <div class="row">
+            <div>
+                <h2>Sicherheit</h2>
+                <p class="muted">Passwort, E-Mail und Sitzungen.</p>
+            </div>
+
+            <a href="sicherheit.html" class="btn secondary">
+                Öffnen
+            </a>
+        </div>
+    </section>
+
+    <a href="home.html" class="btn secondary">
+        Zurück zu Home
+    </a>
+</main>
+
+<script type="module" src="settings.js"></script>
+</body>
+</html>
