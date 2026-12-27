@@ -3,9 +3,11 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
+
     <title>Anmelden | Fludunt</title>
     <link rel="stylesheet" href="style.css">
 </head>
+
 <body>
 
 <header class="topbar">
@@ -30,7 +32,9 @@
         <form id="loginForm">
 
             <div class="field">
-                <label for="email">E-Mail-Adresse</label>
+                <label for="email">
+                    E-Mail-Adresse
+                </label>
 
                 <input
                     id="email"
@@ -42,7 +46,9 @@
             </div>
 
             <div class="field">
-                <label for="password">Passwort</label>
+                <label for="password">
+                    Passwort
+                </label>
 
                 <input
                     id="password"
@@ -66,13 +72,14 @@
                         type="checkbox"
                         style="width:auto;margin:0"
                     >
+
                     Passwort anzeigen
                 </label>
             </div>
 
             <div id="message" class="message" role="status"></div>
 
-            <button class="btn" type="submit">
+            <button type="submit" class="btn">
                 Anmelden
             </button>
 
@@ -86,22 +93,29 @@
 
         <div class="divider"></div>
 
-        <button
-            id="googleLogin"
-            type="button"
-            class="btn secondary"
-        >
-            Mit Google anmelden
-        </button>
-
-        <button
-            id="githubLogin"
-            type="button"
-            class="btn secondary"
-        >
-            Mit GitHub anmelden
-        </button>
+        <a href="dienst-login.html" class="btn secondary">
+            Mit anderem Dienst anmelden
+        </a>
 
         <button
             id="passkeyLogin"
-      
+            type="button"
+            class="btn secondary"
+        >
+            Mit Passkey anmelden
+        </button>
+
+        <p class="footer-text">
+            Noch kein Konto?
+            <a href="register.html">
+                Konto erstellen
+            </a>
+        </p>
+
+    </section>
+</main>
+
+<script type="module" src="auth.js"></script>
+
+</body>
+</html>
