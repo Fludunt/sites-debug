@@ -1,0 +1,77 @@
+name: Deploy Fludunt
+
+on:
+  push:
+    branches:
+      - main
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: github-pages
+  cancel-in-progress: true
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v6
+
+      - name: Generate Appwrite config
+        env:
+          PROJECT_ENDPOINT: ${{ secrets.PROJECT_ENDPOINT }}
+          PROJECT_ID: ${{ secrets.PROJECT_ID }}
+        run: |
+          mkdir -p public
+
+          cp *.html public/
+          cp *.css public/
+          cp *.js public/
+
+          python3 - <<'PY'
+          import os
+          import json
+          from pathlib import Path
+
+          endpoint = os.environ["PROJECT_ENDPOINT"]
+          project_id = os.environ["PROJECT_ID"]
+
+          if not endpoint or not project_id:
+              raise SystemExit("Appwrite-Secrets fehlen.")
+
+          config = (
+              "export const PROJECT_ENDPOINT = "
+              + json.dumps(endpoint)
+              + ";\n"
+              + "export const PROJECT_ID = "
+              + json.dumps(project_id)
+              + ";\n"
+          )
+
+          Path("public/config.js").write_text(
+              config,
+              encoding="utf-8"
+          )
+          PY
+
+      - name: Configure Pages
+        uses: actions/configure-pages@v5
+
+      - name: Upload website
+        uses: actions/upload-pages-artifact@v4
+        with:
+          path: public
+
+      - name: Deploy
+        id: deployment
+        uses: actions/deploy-pages@v4
